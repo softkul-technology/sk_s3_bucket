@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sk_s3_bucket_res_config_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sk.s3.bucket</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='invite_users']" position="after">
+                <div id="s3_bucket_config_settings">
+                    <block title="S3 Bucket Configuration" name="s3_bucket_container">
+                        <setting id="s3_bucket_setting" string="Bucket" help="Amazon S3 bucket used to store uploaded attachments.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="s3_bucket_name" string="Bucket Name" class="col-lg-4 o_light_label"/>
+                                    <field name="s3_bucket_name" class="col-lg-8"/>
+                                </div>
+                                <div class="row">
+                                    <label for="s3_bucket_region" string="Bucket Region" class="col-lg-4 o_light_label"/>
+                                    <field name="s3_bucket_region" class="col-lg-8" placeholder="e.g. us-east-1"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="s3_credentials_setting" string="Credentials" help="AWS access keys used to connect to the bucket.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="s3_access_key" string="Access Key" class="col-lg-4 o_light_label"/>
+                                    <field name="s3_access_key" password="True" class="col-lg-8"/>
+                                </div>
+                                <div class="row">
+                                    <label for="s3_secret_key" string="Secret Key" class="col-lg-4 o_light_label"/>
+                                    <field name="s3_secret_key" password="True" class="col-lg-8"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

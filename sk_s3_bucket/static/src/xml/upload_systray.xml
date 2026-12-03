@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="sk_s3_bucket.UploadSystray">
+       <button type="button" title="Attachment Upload" style="border:0px;background-color:transparent;color:white" t-on-click="openUploadModal">
+           <i class="fa fa-upload"/>
+       </button>
+    </t>
+
+</templates>

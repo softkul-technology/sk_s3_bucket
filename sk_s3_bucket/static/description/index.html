@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AWS S3 Attachment Storage</title>
+</head>
+<body style="font-family: Arial, Helvetica, sans-serif; background:#f5f5f5; margin:0; padding:0; color:#333333;">
+
+<div style="max-width:1100px; margin:auto; background:#ffffff;">
+
+    <!-- Banner -->
+    <img src="banner.png" alt="AWS S3 Attachment Storage" style="width:100%; display:block;"/>
+
+    <div style="padding:40px;">
+
+        <!-- Title -->
+        <div style="text-align:center;">
+            <img src="icon.png" alt="Module icon" style="width:96px; height:96px;"/>
+            <h1 style="color:#714B67; margin:12px 0 6px 0;">AWS S3 Attachment Storage</h1>
+            <p style="font-size:15px; color:#888888; margin:0;">
+                Technical name: <b>sk_s3_bucket</b> &nbsp;|&nbsp; Version 19.0.1.0.0 &nbsp;|&nbsp; License LGPL-3
+            </p>
+            <p style="font-size:18px; line-height:30px; max-width:820px; margin:24px auto 0 auto;">
+                Upload any file from Odoo straight to your own Amazon S3 bucket and get a
+                shareable link in one click. Keep large files out of your Odoo database by
+                sharing S3 links instead of attaching the file itself.
+            </p>
+        </div>
+
+        <hr style="margin:36px 0; border:0; border-top:1px solid #eeeeee;"/>
+
+        <!-- Overview -->
+        <h2 style="color:#714B67;">Overview</h2>
+        <p style="font-size:16px; line-height:28px;">
+            The module adds an <b>upload button to the Odoo systray</b> (the top-right menu bar).
+            Clicking it opens an <b>Upload Attachment</b> dialog where the user picks a file and
+            clicks <b>Upload</b>. Odoo sends the file to the configured S3 bucket on the server side
+            and returns the file's public URL, which can be copied and pasted anywhere: chatter
+            messages, notes, emails, descriptions or website content.
+        </p>
+        <p style="font-size:16px; line-height:28px;">
+            The bucket and AWS credentials are entered once in <b>Settings</b>; no code changes
+            are needed. AWS keys are kept on the server and never sent to the browser.
+        </p>
+
+        <hr style="margin:36px 0; border:0; border-top:1px solid #eeeeee;"/>
+
+        <!-- Features -->
+        <h2 style="color:#714B67;">Key Features</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:16px;">
+            <tr>
+                <td style="width:50%; padding:12px; vertical-align:top;">
+                    <b style="color:#714B67;">Systray uploader</b><br/>
+                    Available from every screen of the Odoo backend.
+                </td>
+                <td style="width:50%; padding:12px; vertical-align:top;">
+                    <b style="color:#714B67;">One-click URL copy</b><br/>
+                    Copy the generated S3 link to the clipboard instantly.
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:12px; vertical-align:top;">
+                    <b style="color:#714B67;">Any file type</b><br/>
+                    PDF, Office documents, images, archives, CSV, audio, video and more.
+                </td>
+                <td style="padding:12px; vertical-align:top;">
+                    <b style="color:#714B67;">Simple configuration</b><br/>
+                    Bucket name, region and keys in General Settings.
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:12px; vertical-align:top;">
+                    <b style="color:#714B67;">Server-side upload</b><br/>
+                    Files go through Odoo using boto3; credentials stay on the server.
+                </td>
+                <td style="padding:12px; vertical-align:top;">
+                    <b style="color:#714B67;">Clear error messages</b><br/>
+                    Missing settings or AWS errors are shown inside the dialog.
+                </td>
+            </tr>
+        </table>
+
+        <hr style="margin:36px 0; border:0; border-top:1px solid #eeeeee;"/>
+
+        <!-- Documentation -->
+        <h1 style="color:#714B67; text-align:center;">Documentation</h1>
+
+        <!-- 1. Requirements -->
+        <h2 style="color:#714B67;">1. Requirements</h2>
+        <ul style="font-size:16px; line-height:30px;">
+            <li>Odoo <b>19.0</b> (Community or Enterprise).</li>
+            <li>Python library <b>boto3</b> installed on the Odoo server.</li>
+            <li>An AWS account with an S3 bucket and an IAM user's access key.</li>
+            <li>Outbound internet access from the Odoo server to Amazon S3.</li>
+        </ul>
+
+        <!-- 2. Installation -->
+        <h2 style="color:#714B67;">2. Installation</h2>
+        <ol style="font-size:16px; line-height:30px;">
+            <li>Install boto3 in the same Python environment that runs Odoo:
+                <div style="background:#2d2d2d; color:#f8f8f2; font-family:monospace; padding:12px 16px; border-radius:6px; margin:8px 0;">
+                    pip install boto3
+                </div>
+            </li>
+            <li>Copy the <b>sk_s3_bucket</b> folder into one of your Odoo addons paths.</li>
+            <li>Restart the Odoo service.</li>
+            <li>Activate developer mode, open <b>Apps</b> and click <b>Update Apps List</b>.</li>
+            <li>Search for <b>AWS S3 Attachment Storage</b> and click <b>Activate</b>.</li>
+        </ol>
+
+        <!-- 3. AWS setup -->
+        <h2 style="color:#714B67;">3. Prepare the S3 Bucket (AWS Console)</h2>
+        <p style="font-size:16px; line-height:28px;">
+            The module uploads every file with the <b>public-read</b> ACL so that the returned link
+            opens without signing in to AWS. New S3 buckets block ACLs by default, so the bucket must allow them:
+        </p>
+        <ol style="font-size:16px; line-height:30px;">
+            <li>Create (or open) the bucket and note its <b>name</b> and <b>region code</b>, for example <code>eu-central-1</code>.</li>
+            <li>Under <b>Permissions &rarr; Object Ownership</b>, choose <b>ACLs enabled</b> with <b>Bucket owner preferred</b>.</li>
+            <li>Under <b>Permissions &rarr; Block public access</b>, turn off the two options that block access granted through <b>ACLs</b>.</li>
+            <li>In <b>IAM</b>, create a user for Odoo with the policy below (replace <code>my-company-bucket</code>), then create an <b>access key</b> for it.</li>
+        </ol>
+        <div style="background:#2d2d2d; color:#f8f8f2; font-family:monospace; font-size:14px; line-height:22px; padding:16px 20px; border-radius:6px; white-space:pre;">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:PutObjectAcl"],
+      "Resource": "arn:aws:s3:::my-company-bucket/*"
+    }
+  ]
+}</div>
+        <div style="background:#FFF8E6; border-left:5px solid #F0AD4E; padding:14px 18px; margin-top:16px; font-size:15px; line-height:26px;">
+            <b>Security note:</b> every uploaded file is publicly readable by anyone who has its link.
+            Do not upload confidential documents to a public bucket.
+        </div>
+
+        <!-- 4. Configuration -->
+        <h2 style="color:#714B67;">4. Configuration in Odoo</h2>
+        <p style="font-size:16px; line-height:28px;">
+            Go to <b>Settings &rarr; General Settings</b> and scroll to the
+            <b>S3 Bucket Configuration</b> section (just below <b>Users</b>). Fill in:
+        </p>
+        <table style="width:100%; border-collapse:collapse; font-size:15px; margin-bottom:20px;">
+            <tr style="background:#714B67; color:#ffffff;">
+                <th style="padding:10px; text-align:left;">Field</th>
+                <th style="padding:10px; text-align:left;">Description</th>
+                <th style="padding:10px; text-align:left;">Example</th>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;"><b>Bucket Name</b></td>
+                <td style="padding:10px; border:1px solid #dddddd;">Exact name of the S3 bucket.</td>
+                <td style="padding:10px; border:1px solid #dddddd;"><code>my-company-bucket</code></td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;"><b>Bucket Region</b></td>
+                <td style="padding:10px; border:1px solid #dddddd;">AWS region code where the bucket lives.</td>
+                <td style="padding:10px; border:1px solid #dddddd;"><code>eu-central-1</code></td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;"><b>Access Key</b></td>
+                <td style="padding:10px; border:1px solid #dddddd;">Access key ID of the IAM user.</td>
+                <td style="padding:10px; border:1px solid #dddddd;"><code>AKIA...</code></td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;"><b>Secret Key</b></td>
+                <td style="padding:10px; border:1px solid #dddddd;">Secret access key of the IAM user.</td>
+                <td style="padding:10px; border:1px solid #dddddd;">(hidden)</td>
+            </tr>
+        </table>
+        <img src="config_settings.png" alt="S3 Bucket Configuration settings"
+             style="width:100%; border:1px solid #dddddd; border-radius:8px;"/>
+        <p style="font-size:15px; color:#666666; text-align:center;">S3 Bucket Configuration in General Settings. Click <b>Save</b> when done.</p>
+
+        <!-- 5. Usage -->
+        <h2 style="color:#714B67;">5. Usage</h2>
+        <ol style="font-size:16px; line-height:32px;">
+            <li>Click the <b>upload icon</b> in the systray (top-right menu bar).
+                <div style="margin:8px 0;">
+                    <img src="systray.png" alt="Upload icon in the systray"
+                         style="border:1px solid #dddddd; border-radius:6px;"/>
+                </div>
+            </li>
+            <li>In the <b>Upload Attachment</b> dialog, click <b>Choose File</b> and select a file.</li>
+            <li>Click <b>Upload</b>. The button shows <i>Uploading...</i> while the file is sent.</li>
+            <li>When the upload succeeds, the file's S3 URL appears. Click <b>Copy URL</b>.</li>
+            <li>Paste the link wherever you need it. Anyone with the link can open or download the file.</li>
+        </ol>
+        <img src="upload_modal.png" alt="Upload Attachment dialog"
+             style="width:100%; border:1px solid #dddddd; border-radius:8px;"/>
+        <p style="font-size:15px; color:#666666; text-align:center;">The Upload Attachment dialog opened from the systray.</p>
+
+        <!-- 6. Good to know -->
+        <h2 style="color:#714B67;">6. Good to Know</h2>
+        <ul style="font-size:16px; line-height:30px;">
+            <li>Files are stored in the bucket root using their <b>original file name</b>.
+                Uploading a file with the same name <b>replaces</b> the previous file.</li>
+            <li>Uploaded files are <b>not</b> created as Odoo attachments; the module returns a link only.
+                Existing Odoo attachments are not moved to S3.</li>
+            <li>The returned link has the form
+                <code>https://&lt;bucket&gt;.s3.amazonaws.com/&lt;file name&gt;</code>.</li>
+            <li>Settings are global for the database (shared by all companies).</li>
+            <li>Any logged-in user can use the uploader.</li>
+        </ul>
+
+        <!-- 7. Troubleshooting -->
+        <h2 style="color:#714B67;">7. Troubleshooting</h2>
+        <table style="width:100%; border-collapse:collapse; font-size:15px;">
+            <tr style="background:#714B67; color:#ffffff;">
+                <th style="padding:10px; text-align:left; width:40%;">Message / symptom</th>
+                <th style="padding:10px; text-align:left;">Solution</th>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">"S3 Connection is failed. Please check your s3 creds..."</td>
+                <td style="padding:10px; border:1px solid #dddddd;">One or more settings are empty. Fill in all four fields and click <b>Save</b>.</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">"The 'boto3' Python library is not installed..."</td>
+                <td style="padding:10px; border:1px solid #dddddd;">Run <code>pip install boto3</code> in Odoo's Python environment and restart Odoo.</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">AccessControlListNotSupported</td>
+                <td style="padding:10px; border:1px solid #dddddd;">The bucket has ACLs disabled. Enable ACLs under Object Ownership (section 3).</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">AccessDenied</td>
+                <td style="padding:10px; border:1px solid #dddddd;">Check the IAM policy (needs <code>s3:PutObject</code> and <code>s3:PutObjectAcl</code>) and the Block public access settings.</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">InvalidAccessKeyId / SignatureDoesNotMatch</td>
+                <td style="padding:10px; border:1px solid #dddddd;">The access key or secret key is wrong. Copy them again from IAM.</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">NoSuchBucket</td>
+                <td style="padding:10px; border:1px solid #dddddd;">Check the bucket name spelling and that the bucket exists.</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">Upload works but the link shows "Access Denied"</td>
+                <td style="padding:10px; border:1px solid #dddddd;">Public access is still blocked on the bucket or account. Review section 3.</td>
+            </tr>
+            <tr>
+                <td style="padding:10px; border:1px solid #dddddd;">Connection or timeout errors</td>
+                <td style="padding:10px; border:1px solid #dddddd;">The Odoo server cannot reach AWS. Check firewall and proxy settings, and the region code.</td>
+            </tr>
+        </table>
+
+        <hr style="margin:36px 0; border:0; border-top:1px solid #eeeeee;"/>
+
+        <!-- Support -->
+        <h2 style="color:#714B67;">Support</h2>
+        <div style="border:1px solid #dddddd; border-radius:8px; padding:25px; background:#fafafa;">
+            <p style="font-size:16px; line-height:30px; margin:0;">
+                Need help with installation, configuration, customization, or have any questions about this module?
+                Feel free to get in touch.
+            </p>
+            <br/>
+            <table style="font-size:16px; line-height:32px;">
+                <tr>
+                    <td style="width:120px;"><strong>Name: </strong></td>
+                    <td>Salman Malik</td>
+                </tr>
+                <tr>
+                    <td><strong>Email: </strong></td>
+                    <td><a href="mailto:salmanmalik9475@gmail.com">salmanmalik9475@gmail.com</a></td>
+                </tr>
+            </table>
+        </div>
+
+        <br/>
+
+        <div style="background:#714B67; color:#ffffff; padding:20px; text-align:center; border-radius:8px; font-size:18px;">
+            Thank you for choosing <strong>AWS S3 Attachment Storage</strong>.<br/>
+            Your feedback and feature requests are always welcome.
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
