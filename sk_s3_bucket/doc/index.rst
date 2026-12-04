@@ -5,7 +5,7 @@ AWS S3 Attachment Storage
 :Technical name: ``sk_s3_bucket``
 :Version: 19.0.1.0.0
 :License: LGPL-3
-:Author: Salman Malik
+:Author: Softkul Technology
 
 Upload any file from Odoo straight to your own Amazon S3 bucket and get a
 shareable link in one click.
@@ -143,5 +143,5 @@ Technical details
 Support
 =======
 
-* **Name:** Salman Malik
-* **Email:** salmanmalik9475@gmail.com
+* **Name:** Softkul Technology
+* **Email:** softkultechnology@gmail.com
